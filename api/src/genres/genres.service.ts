@@ -7,32 +7,27 @@ import { UpdateGenreDto } from './dto/update-genre.dto';
 export class GenresService {
   constructor(private prisma: PrismaService) {}
 
-  async create(createGenreDto: CreateGenreDto) {
-    return this.prisma.genre.create({ data: createGenreDto });
+  create(dto: CreateGenreDto) {
+    return this.prisma.genre.create({ data: dto });
   }
 
-  async findAll() {
-    return this.prisma.genre.findMany({ include: { books: true } });
+  findAll() {
+    return this.prisma.genre.findMany({ include: { _count: { select: { books: true } } } });
   }
 
-  async findOne(id: string) {
-    const genre = await this.prisma.genre.findUnique({
+  findOne(id: number) {
+    return this.prisma.genre.findUnique({
       where: { id },
-      include: { books: true },
+      include: { books: true, _count: { select: { books: true } } },
     });
-    if (!genre) throw new NotFoundException(`Genre with ID ${id} not found`);
-    return genre;
   }
 
-  async update(id: string, updateGenreDto: UpdateGenreDto) {
+  async update(id: number, dto: UpdateGenreDto) {
     await this.findOne(id);
-    return this.prisma.genre.update({
-      where: { id },
-      data: updateGenreDto,
-    });
+    return this.prisma.genre.update({ where: { id }, data: dto });
   }
 
-  async remove(id: string) {
+  async remove(id: number) {
     await this.findOne(id);
     return this.prisma.genre.delete({ where: { id } });
   }
