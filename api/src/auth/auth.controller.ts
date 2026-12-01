@@ -17,3 +17,8 @@ export class AuthController {
     return this.authService.login(dto);
   }
 }
+@Post('merge-reading-list')
+@UseGuards(JwtAuthGuard)
+async mergeReadingList(@Req() req, @Body() body: { books: any[] }) {
+  return this.authService.mergeReadingList(req.user.id, body.books);
+}

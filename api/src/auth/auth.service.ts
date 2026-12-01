@@ -50,3 +50,8 @@ export class AuthService {
     return this.prisma.user.findUnique({ where: { id: userId } });
   }
 }
+async mergeReadingList(userId: number, guestBooks: any[]) {
+  // In a real app, you'd persist reading list to DB
+  // For now, return the books as-is (they're already in localStorage)
+  return { books: guestBooks };
+}

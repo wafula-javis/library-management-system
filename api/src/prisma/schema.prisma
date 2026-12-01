@@ -1,0 +1,13 @@
+model Booking {
+  id        Int      @id @default(autoincrement())
+  spaceId   String
+  userId    Int
+  date      String
+  startTime String
+  endTime   String
+  purpose   String?
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([spaceId, date])
+}
