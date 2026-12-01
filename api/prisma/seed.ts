@@ -75,3 +75,29 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+  // After seeding books and users, add sample borrow requests
+const librarian = await prisma.user.findUnique({ where: { email: 'librarian@library.com' } });
+const patron = await prisma.user.findUnique({ where: { email: 'patron@library.com' } });
+
+const firstBook = await prisma.book.findFirst();
+
+await prisma.borrowRequest.create({
+  data: {
+    bookId: firstBook.id,
+    userId: patron.id,
+    status: 'BORROWED',
+    dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
+  },
+});
+
+await prisma.spaceBooking.create({
+  data: {
+    spaceId: 'study-room-a',
+    userId: patron.id,
+    date: '2026-12-05',
+    startTime: '14:00',
+    endTime: '16:00',
+    purpose: 'Study group meeting',
+    status: 'CONFIRMED',
+  },
+});

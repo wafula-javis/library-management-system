@@ -1,13 +1,115 @@
-model Booking {
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATRON
+  LIBRARIAN
+}
+
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  BORROWED
+  RETURNED
+  REJECTED
+  OVERDUE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  id             Int              @id @default(autoincrement())
+  email          String           @unique
+  password       String
+  name           String
+  role           Role             @default(PATRON)
+  reviews        Review[]
+  borrowRequests BorrowRequest[]
+  bookings       SpaceBooking[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
+}
+
+model Book {
+  id             Int              @id @default(autoincrement())
+  title          String
+  author         String
+  isbn           String           @unique
+  totalCopies    Int              @default(1)
+  availableCopies Int             @default(1)
+  genreId        Int
+  genre          Genre            @relation(fields: [genreId], references: [id])
+  reviews        Review[]
+  borrowRequests BorrowRequest[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([genreId])
+  @@index([title])
+  @@index([author])
+}
+
+model Review {
   id        Int      @id @default(autoincrement())
+  bookId    Int
+  userId    Int
+  rating    Int
+  comment   String?
+  book      Book     @relation(fields: [bookId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([bookId, userId])
+}
+
+model BorrowRequest {
+  id          Int         @id @default(autoincrement())
+  bookId      Int
+  userId      Int
+  status      BorrowStatus @default(PENDING)
+  dueDate     DateTime?
+  returnDate  DateTime?
+  fineAmount  Float        @default(0)
+  book        Book         @relation(fields: [bookId], references: [id])
+  user        User         @relation(fields: [userId], references: [id])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([userId])
+  @@index([bookId])
+  @@index([status])
+}
+
+model SpaceBooking {
+  id        Int           @id @default(autoincrement())
   spaceId   String
   userId    Int
   date      String
   startTime String
   endTime   String
   purpose   String?
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
+  status    BookingStatus @default(PENDING)
+  user      User          @relation(fields: [userId], references: [id])
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
 
   @@index([spaceId, date])
+  @@index([userId])
 }
