@@ -654,3 +654,12 @@ body {
   cursor: pointer;
   font-size: 0.9rem;
 }
+.status-available {
+  color: #27ae60;
+  font-weight: 600;
+}
+
+.status-unavailable {
+  color: #e74c3c;
+  font-weight: 600;
+}

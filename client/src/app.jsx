@@ -6,8 +6,9 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
 import ReadingListPage from './pages/ReadingListPage.jsx';
-import AdminBorrowRequestsPage from './pages/AdminBorrowRequestsPage.jsx';
-import AdminBookingsPage from './pages/AdminBookingsPage.jsx';
+import AdminBooks from './pages/admin/AdminBooks.jsx';
+import AdminBorrowRequests from './pages/admin/AdminBorrowRequests.jsx';
+import AdminBookings from './pages/admin/AdminBookings.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Navbar from './components/Navbar.jsx';
 
@@ -31,10 +32,18 @@ function App() {
             }
           />
           <Route
+            path="/admin/books"
+            element={
+              <ProtectedRoute>
+                <AdminBooks />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/admin/borrow-requests"
             element={
               <ProtectedRoute>
-                <AdminBorrowRequestsPage />
+                <AdminBorrowRequests />
               </ProtectedRoute>
             }
           />
@@ -42,7 +51,7 @@ function App() {
             path="/admin/bookings"
             element={
               <ProtectedRoute>
-                <AdminBookingsPage />
+                <AdminBookings />
               </ProtectedRoute>
             }
           />

@@ -2,15 +2,8 @@ import { useState, useEffect } from 'react';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const SPACES = [
-  { id: 'study-room-a', name: 'Study Room A (4 people)' },
-  { id: 'study-room-b', name: 'Study Room B (6 people)' },
-  { id: 'computer-lab', name: 'Computer Lab (20 stations)' },
-  { id: 'reading-room', name: 'Quiet Reading Room' },
-  { id: 'group-room', name: 'Group Discussion Room (8 people)' },
-];
-
 function SpaceBookingPage() {
+  const [spaces, setSpaces] = useState([]);
   const [space, setSpace] = useState('');
   const [date, setDate] = useState('');
   const [startTime, setStartTime] = useState('');
@@ -19,14 +12,24 @@ function SpaceBookingPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+  const [spacesLoading, setSpacesLoading] = useState(true);
 
-  // Set minimum date to today
   const today = new Date().toISOString().split('T')[0];
 
   useEffect(() => {
-    if (date) {
-      setDate(date); // keep as-is
-    }
+    const fetchSpaces = async () => {
+      try {
+        const res = await fetch(`${API_URL}/spaces`);
+        if (!res.ok) throw new Error('Failed to fetch spaces');
+        const data = await res.json();
+        setSpaces(data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setSpacesLoading(false);
+      }
+    };
+    fetchSpaces();
   }, []);
 
   const handleSubmit = async (e) => {
@@ -34,7 +37,6 @@ function SpaceBookingPage() {
     setError('');
     setSuccess('');
 
-    // Client-side validation
     if (startTime >= endTime) {
       setError('End time must be after start time');
       return;
@@ -50,13 +52,7 @@ function SpaceBookingPage() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          spaceId: space,
-          date,
-          startTime,
-          endTime,
-          purpose,
-        }),
+        body: JSON.stringify({ spaceId: space, date, startTime, endTime, purpose }),
       });
 
       if (!res.ok) {
@@ -94,10 +90,15 @@ function SpaceBookingPage() {
               value={space}
               onChange={(e) => setSpace(e.target.value)}
               required
+              disabled={spacesLoading}
             >
-              <option value="">Select a space...</option>
-              {SPACES.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
+              <option value="">
+                {spacesLoading ? 'Loading spaces...' : 'Select a space...'}
+              </option>
+              {spaces.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} (capacity: {s.capacity})
+                </option>
               ))}
             </select>
           </div>
@@ -148,7 +149,7 @@ function SpaceBookingPage() {
             />
           </div>
 
-          <button type="submit" disabled={loading} className="booking-btn">
+          <button type="submit" disabled={loading || spacesLoading} className="booking-btn">
             {loading ? 'Booking...' : 'Book Space'}
           </button>
         </form>

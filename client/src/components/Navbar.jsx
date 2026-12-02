@@ -1,4 +1,4 @@
-\import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useReadingList } from '../context/ReadingListContext.jsx';
 
 function Navbar() {
@@ -26,6 +26,7 @@ function Navbar() {
         </Link>
         {user?.role === 'LIBRARIAN' && (
           <>
+            <Link to="/admin/books" className="nav-link">Books</Link>
             <Link to="/admin/borrow-requests" className="nav-link">Borrow Requests</Link>
             <Link to="/admin/bookings" className="nav-link">Bookings</Link>
           </>
